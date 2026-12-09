@@ -37,6 +37,11 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="N",
         help="conflicting texts shown in text mode (default: 5)",
     )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit with status 1 when rare labels or conflicts are found",
+    )
     return parser
 
 
@@ -59,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report.as_dict(), indent=2, sort_keys=True))
     else:
         print(render_report(report, max_conflicts=args.max_conflicts))
+    if args.strict and (report.rare_labels or report.conflicts):
+        return 1
     return 0
 
 
